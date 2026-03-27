@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhoneFinder — Find Your Perfect Match</title>
+
+<!-- ✅ STEP 1: Replace ca-pub-XXXXXXXXXXXXXXXX with your Google AdSense Publisher ID -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --green-dark:#1a5c3a;
+  --green:#2a7a50;
+  --green-mid:#3a9e68;
+  --green-light:#4cbb7f;
+  --green-pale:#eaf5ee;
+  --green-pale2:#d0eddc;
+  --white:#fff;
+  --bg:#f4f6f5;
+  --text:#1a2420;
+  --text-mid:#4a5c52;
+  --text-muted:#8a9e94;
+  --border:#e0ebe4;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 2px 14px rgba(42,122,80,0.08);
+  --shadow-md:0 6px 28px rgba(42,122,80,0.14);
+}
+html{font-size:16px;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ── HEADER ── */
+.header{
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;
+  height:58px;
+  display:flex;align-items:center;gap:16px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 8px rgba(42,122,80,0.06);
+}
+.logo{
+  display:flex;align-items:center;gap:9px;
+  font-size:1.12rem;font-weight:800;color:var(--text);
+  white-space:nowrap;text-decoration:none;
+}
+.logo-mark{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--green-dark),var(--green-mid));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;flex-shrink:0;
+}
+.header-divider{width:1px;height:22px;background:var(--border);flex-shrink:0;}
+
+/* SEARCH */
+.search-wrap{flex:1;max-width:480px;position:relative;}
+.search-wrap input{
+  width:100%;padding:9px 14px 9px 38px;
+  border:1.5px solid var(--border);border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;font-size:0.86rem;color:var(--text);
+  background:var(--bg);outline:none;transition:border-color 0.18s,box-shadow 0.18s;
+}
+.search-wrap input:focus{border-color:var(--green-mid);box-shadow:0 0 0 3px var(--green-pale2);}
+.search-wrap input::placeholder{color:var(--text-muted);}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:0.9rem;pointer-events:none;}
+.search-clear{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  background:var(--border);border:none;border-radius:50%;
+  width:18px;height:18px;cursor:pointer;font-size:0.65rem;
+  display:none;align-items:center;justify-content:center;color:var(--text-mid);
+}
+.search-clear.show{display:flex;}
+
+/* Search suggestions dropdown */
+.search-drop{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);box-shadow:var(--shadow-md);
+  z-index:200;display:none;overflow:hidden;
+}
+.search-drop.show{display:block;}
+.search-drop-item{
+  padding:10px 14px;font-size:0.85rem;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);transition:background 0.14s;
+}
+.search-drop-item:last-child{border-bottom:none;}
+.search-drop-item:hover{background:var(--green-pale);}
+.search-drop-item .si-name{font-weight:600;color:var(--text);}
+.search-drop-item .si-brand{font-size:0.72rem;color:var(--text-muted);}
+.search-drop-item .si-price{margin-left:auto;font-weight:700;font-size:0.8rem;color:var(--green-dark);}
+.search-no-results{padding:14px;font-size:0.84rem;color:var(--text-muted);text-align:center;}
+
+/* ── AD SLOTS ── */
+.ad-slot{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;
+}
+.ad-slot::before{
+  content:'Advertisement';
+  font-size:0.58rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-muted);position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  white-space:nowrap;
+}
+.ad-leaderboard{width:100%;min-height:90px;margin-bottom:20px;}
+.ad-rectangle{width:100%;min-height:280px;margin-bottom:20px;}
+.ad-banner{width:100%;min-height:60px;margin-bottom:16px;}
+.ad-slot ins.adsbygoogle{display:block;width:100%;}
+
+/* ── PAGE WRAPPER ── */
+.page{max-width:780px;margin:0 auto;padding:24px 20px 60px;}
+
+/* ── PAGE HEADER ── */
+.page-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:22px;}
+.page-title h1{font-size:1.85rem;font-weight:800;color:var(--text);margin-bottom:3px;}
+.page-title p{color:var(--text-muted);font-size:0.87rem;}
+.btn-ghost{background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:9px 18px;font-family:'Outfit',sans-serif;font-size:0.84rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all 0.16s;}
+.btn-ghost:hover{border-color:var(--green-light);color:var(--green-dark);}
+.btn-primary{display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--green-dark),var(--green-mid));color:#fff;border:none;border-radius:var(--radius-sm);padding:9px 18px;font-family:'Outfit',sans-serif;font-size:0.84rem;font-weight:700;cursor:pointer;box-shadow:0 3px 12px rgba(42,122,80,0.26);transition:all 0.16s;}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 18px rgba(42,122,80,0.36);}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+
+/* ── BUY BUTTON ── */
+.btn-buy{
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(135deg,#ff6b00,#ff9500);
+  color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:8px 16px;font-family:'Outfit',sans-serif;
+  font-size:0.82rem;font-weight:700;cursor:pointer;
+  text-decoration:none;
+  box-shadow:0 3px 12px rgba(255,107,0,0.30);
+  transition:all 0.16s;white-space:nowrap;
+  flex-shrink:0;
+}
+.btn-buy:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(255,107,0,0.42);}
+.btn-buy .buy-icon{font-size:0.88rem;}
+
+/* Affiliate disclosure banner */
+.aff-notice{
+  display:flex;align-items:center;gap:8px;
+  background:#fffbea;border:1px solid #ffe58f;
+  border-radius:var(--radius-sm);
+  padding:8px 14px;margin-bottom:14px;
+  font-size:0.72rem;color:#7a6010;line-height:1.4;
+}
+.aff-notice span{font-size:1rem;flex-shrink:0;}
+
+/* ── PROGRESS ── */
+.progress-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);}
+.p-steps{display:flex;align-items:center;gap:4px;flex:1;}
+.p-step-wrap{display:flex;align-items:center;gap:4px;flex:1;}
+.step-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0;transition:all 0.28s;}
+.step-dot.done{background:var(--green-mid);color:#fff;}
+.step-dot.active{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));color:#fff;box-shadow:0 0 0 3px var(--green-pale2);}
+.step-dot.pending{background:var(--bg);color:var(--text-muted);border:1.5px solid var(--border);}
+.step-line{flex:1;height:2px;background:var(--border);border-radius:99px;}
+.step-line.done{background:var(--green-mid);}
+.p-label{font-size:0.74rem;font-weight:700;color:var(--green-dark);white-space:nowrap;}
+
+/* ── QUIZ ── */
+.quiz-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:24px 24px 20px;box-shadow:var(--shadow);animation:fadeUp 0.36s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px);}to{opacity:1;transform:translateY(0);}}
+.step-badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-pale);color:var(--green-dark);border-radius:6px;padding:3px 11px;font-size:0.68rem;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:12px;}
+.quiz-card h2{font-size:1.42rem;font-weight:800;color:var(--text);margin-bottom:3px;}
+.quiz-card .sub{color:var(--text-muted);font-size:0.85rem;margin-bottom:20px;line-height:1.5;}
+.opts{display:grid;gap:9px;}
+.opts.g2{grid-template-columns:1fr 1fr;}
+.opts.g3{grid-template-columns:repeat(3,1fr);}
+.opt{display:flex;flex-direction:column;align-items:flex-start;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:13px 14px;cursor:pointer;text-align:left;gap:2px;transition:all 0.18s;position:relative;}
+.opt:hover{border-color:var(--green-light);background:var(--green-pale);}
+.opt.sel{border-color:var(--green-mid);background:var(--green-pale);box-shadow:0 0 0 1px var(--green-mid);}
+.opt-chk{position:absolute;top:9px;right:9px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.6rem;transition:all 0.16s;}
+.opt.sel .opt-chk{background:var(--green-mid);border-color:var(--green-mid);color:#fff;}
+.o-icon{font-size:1.2rem;margin-bottom:3px;}
+.o-lbl{font-size:0.87rem;font-weight:700;color:var(--text);}
+.o-desc{font-size:0.7rem;color:var(--text-muted);line-height:1.35;}
+.quiz-nav{display:flex;gap:9px;margin-top:18px;}
+.quiz-nav .btn-primary{flex:1;justify-content:center;}
+
+/* ── RESULTS ── */
+.results-hd{margin-bottom:12px;}
+.results-hd h2{font-size:1.7rem;font-weight:800;color:var(--text);}
+.results-hd h2 span{color:var(--green-mid);}
+.results-hd p{color:var(--text-muted);font-size:0.85rem;margin-top:3px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.chip{display:flex;align-items:center;gap:5px;background:var(--white);border:1px solid var(--border);border-radius:99px;padding:4px 11px;font-size:0.72rem;color:var(--text-muted);}
+.chip strong{color:var(--text-mid);font-weight:600;}
+.phone-grid{display:grid;gap:11px;}
+
+.phone-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  display:flex;gap:14px;align-items:flex-start;
+  box-shadow:var(--shadow);transition:all 0.2s;
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.4s ease both;
+}
+.phone-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--green-light);}
+.phone-card.top-c{border-color:var(--green-mid);background:linear-gradient(135deg,#f2fbf6,var(--white));}
+.top-badge-r{position:absolute;top:0;right:18px;background:linear-gradient(90deg,var(--green-dark),var(--green-mid));color:#fff;font-size:0.6rem;font-weight:700;letter-spacing:0.05em;padding:3px 10px;border-radius:0 0 8px 8px;}
+.phone-card:nth-child(1){animation-delay:.04s;}
+.phone-card:nth-child(2){animation-delay:.10s;}
+.phone-card:nth-child(3){animation-delay:.16s;}
+.phone-card:nth-child(4){animation-delay:.22s;}
+.phone-card:nth-child(5){animation-delay:.28s;}
+.phone-ico{width:50px;height:50px;border-radius:10px;background:var(--green-pale);display:flex;align-items:center;justify-content:center;font-size:1.55rem;flex-shrink:0;}
+.phone-info{flex:1;min-width:0;}
+.p-brand{font-size:0.64rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green-dark);margin-bottom:1px;}
+.p-name{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:7px;}
+.p-specs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:9px;}
+.spec{font-size:0.67rem;font-weight:500;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:99px;color:var(--text-muted);}
+
+/* Price + match row + buy button */
+.p-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.p-foot-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.p-price{font-size:1.05rem;font-weight:800;color:var(--text);}
+.match-row{display:flex;align-items:center;gap:6px;}
+.match-n{font-size:0.78rem;font-weight:800;padding:2px 7px;border-radius:5px;}
+.match-n.h{background:#d0f0e0;color:#1a5c3a;}
+.match-n.m{background:#fff4d0;color:#7a5a10;}
+.match-n.l{background:#fde0e0;color:#8a2020;}
+.mbar{width:54px;height:4px;background:var(--bg);border-radius:99px;overflow:hidden;}
+.mfill{height:100%;border-radius:99px;}
+.mfill.h{background:var(--green-mid);}
+.mfill.m{background:#e8b86d;}
+.mfill.l{background:#e07070;}
+.results-actions{display:flex;gap:9px;margin-top:18px;}
+
+/* Buy button platform badges */
+.buy-platforms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.buy-link{
+  display:inline-flex;align-items:center;gap:5px;
+  border-radius:8px;padding:6px 12px;
+  font-family:'Outfit',sans-serif;font-size:0.76rem;font-weight:700;
+  text-decoration:none;transition:all 0.16s;border:1.5px solid transparent;
+}
+.buy-link:hover{transform:translateY(-1px);}
+.buy-amazon{background:#ff9900;color:#fff;border-color:#e68a00;}
+.buy-amazon:hover{background:#e68a00;box-shadow:0 4px 14px rgba(255,153,0,0.35);}
+.buy-flipkart{background:#2874f0;color:#fff;border-color:#1a5fd4;}
+.buy-flipkart:hover{background:#1a5fd4;box-shadow:0 4px 14px rgba(40,116,240,0.35);}
+.buy-brand{background:var(--white);color:var(--green-dark);border-color:var(--green-mid);}
+.buy-brand:hover{background:var(--green-pale);box-shadow:0 4px 14px rgba(42,122,80,0.18);}
+
+/* search result modal */
+.search-result-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px 22px;
+  display:flex;gap:12px;align-items:flex-start;
+  box-shadow:var(--shadow);margin-bottom:10px;
+  animation:fadeUp 0.3s ease both;
+}
+.search-result-card .phone-ico{width:46px;height:46px;}
+
+/* no results */
+.no-results{text-align:center;padding:40px 20px;color:var(--text-muted);}
+.no-results .nr-icon{font-size:2.5rem;margin-bottom:10px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:560px){
+  .header{padding:0 14px;gap:10px;}
+  .page{padding:16px 14px 50px;}
+  .opts.g2{grid-template-columns:1fr 1fr;}
+  .opts.g3{grid-template-columns:1fr 1fr;}
+  .phone-card{flex-direction:column;}
+  .p-foot{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="header">
+  <a class="logo" href="#" onclick="startOver();return false;">
+    <div class="logo-mark">📱</div>
+    PhoneFinder
+  </a>
+  <div class="header-divider"></div>
+
+  <!-- WORKING SEARCH -->
+  <div class="search-wrap" id="searchWrap">
+    <span class="search-icon">🔍</span>
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search phones by name or brand..."
+      autocomplete="off"
+      oninput="handleSearch(this.value)"
+      onfocus="handleSearch(this.value)"
+    />
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+    <div class="search-drop" id="searchDrop"></div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     PAGE
+═══════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- AD SLOT 1: Leaderboard -->
+  <div class="ad-slot ad-leaderboard">
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:90px;"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="1234567890"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- Page header -->
+  <div class="page-top">
+    <div class="page-title">
+      <h1>Phone Finder</h1>
+      <p>Answer 5 quick questions — we'll find your perfect smartphone.</p>
+    </div>
+    <button class="btn-ghost" onclick="startOver()">↩ Start Over</button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-card" id="progressCard">
+    <div class="p-steps" id="progressSteps"></div>
+    <div class="p-label" id="pLabel">Step 1 of 5</div>
+  </div>
+
+  <!-- AD SLOT 2: In-content Rectangle -->
+  <div class="ad-slot ad-rectangle" id="adSlot2">
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:280px;"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="0987654321"
+         data-ad-format="rectangle"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- DYNAMIC CONTENT: quiz or results -->
+  <div id="mainContent"></div>
+
+</div><!-- /page -->
+
+<script>
+document.addEventListener('click', function(e){
+  if(!document.getElementById('searchWrap').contains(e.target)){
+    document.getElementById('searchDrop').classList.remove('show');
+  }
+});
+</script>
+
+<script>
+/* ═══════════════════ DATA ═══════════════════
+   ✅ AFFILIATE LINKS:
+   Replace every affiliate.link/... URL with your actual affiliate tracking URLs.
+   Each phone has three optional buy links:
+     amazon   — Amazon affiliate URL
+     flipkart — Flipkart affiliate URL
+     brand    — Brand official site affiliate URL (optional)
+   Leave any as '' to hide that button.
+═══════════════════════════════════════════ */
+const PHONES=[
+  {name:'iPhone 15',brand:'Apple',display:'small',battery:'basic',performance:'everyday',camera:'good',price:'₹79,900',emoji:'📱',
+   specs:['6.1" OLED','3,877 mAh','A16 Bionic','48MP'],
+   amazon:'https://www.amazon.in/dp/B0CHX1W1XY?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/iphone-15/p/itm1234567?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.apple.com/in/shop/buy-iphone/iphone-15'},
+
+  {name:'iPhone 15 Plus',brand:'Apple',display:'large',battery:'good',performance:'everyday',camera:'good',price:'₹89,900',emoji:'📱',
+   specs:['6.7" OLED','4,383 mAh','A16 Bionic','48MP'],
+   amazon:'https://www.amazon.in/dp/B0CHX2W2XY?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/iphone-15-plus/p/itm2345678?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.apple.com/in/shop/buy-iphone/iphone-15'},
+
+  {name:'iPhone 15 Pro',brand:'Apple',display:'small',battery:'good',performance:'flagship',camera:'pro',price:'₹1,34,900',emoji:'📱',
+   specs:['6.1" ProMotion','A17 Pro','48MP Triple'],
+   amazon:'https://www.amazon.in/dp/B0CHX3W3XY?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/iphone-15-pro/p/itm3456789?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.apple.com/in/shop/buy-iphone/iphone-15-pro'},
+
+  {name:'iPhone 15 Pro Max',brand:'Apple',display:'large',battery:'good',performance:'flagship',camera:'pro',price:'₹1,59,900',emoji:'📱',
+   specs:['6.7" ProMotion','A17 Pro','Periscope'],
+   amazon:'https://www.amazon.in/dp/B0CHX4W4XY?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/iphone-15-pro-max/p/itm4567890?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.apple.com/in/shop/buy-iphone/iphone-15-pro'},
+
+  {name:'Samsung Galaxy S24',brand:'Samsung',display:'small',battery:'basic',performance:'flagship',camera:'pro',price:'₹74,999',emoji:'📱',
+   specs:['6.2" AMOLED','SD 8 Gen 3','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CS3XXXX1?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/samsung-galaxy-s24/p/itm5678901?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.samsung.com/in/smartphones/galaxy-s24/'},
+
+  {name:'Samsung Galaxy S24+',brand:'Samsung',display:'medium',battery:'good',performance:'flagship',camera:'pro',price:'₹99,999',emoji:'📱',
+   specs:['6.7" AMOLED','4,900 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CS3XXXX2?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/samsung-galaxy-s24-plus/p/itm6789012?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.samsung.com/in/smartphones/galaxy-s24/'},
+
+  {name:'Samsung Galaxy S24 Ultra',brand:'Samsung',display:'large',battery:'powerhouse',performance:'flagship',camera:'pro',price:'₹1,29,999',emoji:'📱',
+   specs:['6.8" QHD+','5,000 mAh','200MP'],
+   amazon:'https://www.amazon.in/dp/B0CS3XXXX3?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/samsung-galaxy-s24-ultra/p/itm7890123?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.samsung.com/in/smartphones/galaxy-s24/'},
+
+  {name:'Samsung Galaxy A55',brand:'Samsung',display:'medium',battery:'good',performance:'everyday',camera:'good',price:'₹34,999',emoji:'📱',
+   specs:['6.6" AMOLED','5,000 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CS3XXXX4?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/samsung-galaxy-a55/p/itm8901234?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Samsung Galaxy A35',brand:'Samsung',display:'medium',battery:'good',performance:'everyday',camera:'decent',price:'₹24,999',emoji:'📱',
+   specs:['6.6" AMOLED','5,000 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CS3XXXX5?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/samsung-galaxy-a35/p/itm9012345?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'OnePlus 12',brand:'OnePlus',display:'large',battery:'powerhouse',performance:'flagship',camera:'pro',price:'₹64,999',emoji:'📱',
+   specs:['6.82" LTPO','5,400 mAh','Hasselblad'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX001?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oneplus-12/p/itm0123456?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.oneplus.in/12'},
+
+  {name:'OnePlus 12R',brand:'OnePlus',display:'large',battery:'powerhouse',performance:'gaming',camera:'good',price:'₹39,999',emoji:'📱',
+   specs:['6.78" AMOLED','5,500 mAh','SD 8 Gen 2'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX002?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oneplus-12r/p/itm1234560?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.oneplus.in/12r'},
+
+  {name:'OnePlus Nord CE4',brand:'OnePlus',display:'medium',battery:'good',performance:'everyday',camera:'decent',price:'₹24,999',emoji:'📱',
+   specs:['6.67" AMOLED','5,500 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX003?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oneplus-nord-ce4/p/itm2345601?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Xiaomi 14',brand:'Xiaomi',display:'small',battery:'good',performance:'flagship',camera:'pro',price:'₹69,999',emoji:'📱',
+   specs:['6.36" LTPO','SD 8 Gen 3','Leica'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX004?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/xiaomi-14/p/itm3456012?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.mi.com/in/product/xiaomi-14'},
+
+  {name:'Xiaomi 14 Ultra',brand:'Xiaomi',display:'medium',battery:'good',performance:'flagship',camera:'pro',price:'₹99,999',emoji:'📱',
+   specs:['6.73" LTPO','5,000 mAh','Leica Quad'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX005?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/xiaomi-14-ultra/p/itm4560123?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.mi.com/in/product/xiaomi-14-ultra'},
+
+  {name:'Redmi Note 13 Pro+',brand:'Xiaomi',display:'medium',battery:'good',performance:'everyday',camera:'pro',price:'₹29,999',emoji:'📱',
+   specs:['6.67" AMOLED','200MP','5,000 mAh'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX006?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/redmi-note-13-pro-plus/p/itm5601234?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Redmi Note 13',brand:'Xiaomi',display:'medium',battery:'good',performance:'basic',camera:'decent',price:'₹17,999',emoji:'📱',
+   specs:['6.67" AMOLED','108MP','5,000 mAh'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX007?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/redmi-note-13/p/itm6012345?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Realme GT 6',brand:'Realme',display:'large',battery:'powerhouse',performance:'gaming',camera:'good',price:'₹39,999',emoji:'📱',
+   specs:['6.78" LTPO','5,500 mAh','SD 8s Gen 3'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX008?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/realme-gt-6/p/itm7123456?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.realme.com/in/realme-gt6'},
+
+  {name:'Realme 12 Pro+',brand:'Realme',display:'medium',battery:'good',performance:'everyday',camera:'pro',price:'₹29,999',emoji:'📱',
+   specs:['6.7" AMOLED','Periscope','5,000 mAh'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX009?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/realme-12-pro-plus/p/itm8234567?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Realme Narzo 70 Pro',brand:'Realme',display:'medium',battery:'good',performance:'everyday',camera:'decent',price:'₹19,999',emoji:'📱',
+   specs:['6.67" AMOLED','5,000 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX010?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/realme-narzo-70-pro/p/itm9345678?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Vivo X100 Pro',brand:'Vivo',display:'large',battery:'powerhouse',performance:'flagship',camera:'pro',price:'₹89,999',emoji:'📱',
+   specs:['6.78" LTPO','5,400 mAh','Zeiss'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX011?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/vivo-x100-pro/p/itm0456789?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.vivo.com/in/products/x100pro'},
+
+  {name:'Vivo V30 Pro',brand:'Vivo',display:'medium',battery:'good',performance:'everyday',camera:'pro',price:'₹39,999',emoji:'📱',
+   specs:['6.78" AMOLED','5,000 mAh','Aura Triple'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX012?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/vivo-v30-pro/p/itm1567890?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Vivo Y200',brand:'Vivo',display:'medium',battery:'powerhouse',performance:'everyday',camera:'decent',price:'₹21,999',emoji:'📱',
+   specs:['6.67" AMOLED','5,000 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX013?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/vivo-y200/p/itm2678901?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'OPPO Find X7 Ultra',brand:'OPPO',display:'large',battery:'good',performance:'flagship',camera:'pro',price:'₹99,999',emoji:'📱',
+   specs:['6.82" LTPO','5,000 mAh','Hasselblad'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX014?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oppo-find-x7-ultra/p/itm3789012?affid=YOUR_FLIPKART_ID',
+   brand:'https://www.oppo.com/in/smartphones/series-find-x/find-x7-ultra/'},
+
+  {name:'OPPO Reno 12 Pro',brand:'OPPO',display:'medium',battery:'good',performance:'everyday',camera:'good',price:'₹36,999',emoji:'📱',
+   specs:['6.7" AMOLED','5,000 mAh','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX015?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oppo-reno-12-pro/p/itm4890123?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'OPPO A3 Pro',brand:'OPPO',display:'medium',battery:'good',performance:'basic',camera:'decent',price:'₹19,999',emoji:'📱',
+   specs:['6.67" AMOLED','5,000 mAh','64MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX016?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/oppo-a3-pro/p/itm5901234?affid=YOUR_FLIPKART_ID',
+   brand:''},
+
+  {name:'Google Pixel 8',brand:'Google',display:'small',battery:'basic',performance:'flagship',camera:'pro',price:'₹75,999',emoji:'📱',
+   specs:['6.2" OLED','Tensor G3','50MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX017?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/google-pixel-8/p/itm6012345?affid=YOUR_FLIPKART_ID',
+   brand:'https://store.google.com/in/product/pixel_8'},
+
+  {name:'Google Pixel 8 Pro',brand:'Google',display:'large',battery:'good',performance:'flagship',camera:'pro',price:'₹1,06,999',emoji:'📱',
+   specs:['6.7" LTPO','5,050 mAh','Periscope'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX018?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/google-pixel-8-pro/p/itm7123456?affid=YOUR_FLIPKART_ID',
+   brand:'https://store.google.com/in/product/pixel_8_pro'},
+
+  {name:'Google Pixel 8a',brand:'Google',display:'medium',battery:'good',performance:'everyday',camera:'pro',price:'₹52,999',emoji:'📱',
+   specs:['6.1" OLED','Tensor G3','64MP'],
+   amazon:'https://www.amazon.in/dp/B0CXXXX019?tag=YOUR_AMAZON_TAG',
+   flipkart:'https://www.flipkart.com/google-pixel-8a/p/itm8234567?affid=YOUR_FLIPKART_ID',
+   brand:'https://store.google.com/in/product/pixel_8a'},
+];
+
+/* ═══════════════════ QUIZ STEPS ═══════════════════ */
+const STEPS=[
+  {key:'display',title:'Display Size',sub:'How big do you like your screen?',cols:'g2',opts:[
+    {icon:'📱',lbl:'Compact',desc:'Under 6.2"',val:'small'},
+    {icon:'🖥️',lbl:'Standard',desc:'6.2" – 6.6"',val:'medium'},
+    {icon:'📺',lbl:'Big Screen',desc:'6.7" and above',val:'large'},
+    {icon:'✦',lbl:'No Preference',desc:'Any size works',val:'any'},
+  ]},
+  {key:'battery',title:'Battery Life',sub:'How long should it last?',cols:'g2',opts:[
+    {icon:'🔋',lbl:'Basic',desc:'A full day',val:'basic'},
+    {icon:'⚡',lbl:'Good',desc:'24–36 hrs',val:'good'},
+    {icon:'🚀',lbl:'Powerhouse',desc:'2 days+',val:'powerhouse'},
+    {icon:'✦',lbl:'No Preference',desc:'Not a priority',val:'any'},
+  ]},
+  {key:'performance',title:'Performance',sub:'What will you mainly use it for?',cols:'g2',opts:[
+    {icon:'📞',lbl:'Basic Calls',desc:'Calls, WhatsApp',val:'basic'},
+    {icon:'💼',lbl:'Everyday Use',desc:'Social, browsing',val:'everyday'},
+    {icon:'🎮',lbl:'Gaming',desc:'High-end games',val:'gaming'},
+    {icon:'👑',lbl:'Flagship',desc:'Best of everything',val:'flagship'},
+  ]},
+  {key:'camera',title:'Camera Quality',sub:'How important is the camera?',cols:'g2',opts:[
+    {icon:'🤳',lbl:'Decent',desc:'Good for basics',val:'decent'},
+    {icon:'📸',lbl:'Good',desc:'Clear all-round',val:'good'},
+    {icon:'🏆',lbl:'Pro-Grade',desc:'Best-in-class',val:'pro'},
+    {icon:'✦',lbl:'No Preference',desc:'Not important',val:'any'},
+  ]},
+  {key:'brand',title:'Brand',sub:'Any brand preference?',cols:'g3',opts:[
+    {icon:'🌐',lbl:'Any Brand',desc:'Best overall',val:'any'},
+    {icon:'🍎',lbl:'Apple',desc:'iOS',val:'Apple'},
+    {icon:'🌀',lbl:'Samsung',desc:'Widest range',val:'Samsung'},
+    {icon:'⚡',lbl:'OnePlus',desc:'Speed & UI',val:'OnePlus'},
+    {icon:'🦊',lbl:'Xiaomi',desc:'Value for money',val:'Xiaomi'},
+    {icon:'🌟',lbl:'Realme',desc:'Budget champ',val:'Realme'},
+    {icon:'🎯',lbl:'Vivo',desc:'Camera & design',val:'Vivo'},
+    {icon:'🔷',lbl:'OPPO',desc:'Style & perf',val:'OPPO'},
+    {icon:'🔍',lbl:'Google',desc:'Pure Android',val:'Google'},
+  ]},
+];
+const stepNames=['Display','Battery','Performance','Camera','Brand'];
+
+/* ═══════════════════ BUY LINKS HTML ═══════════════════ */
+function buyLinksHTML(p){
+  const links=[];
+  if(p.amazon)   links.push(`<a class="buy-link buy-amazon"  href="${p.amazon}"  target="_blank" rel="noopener sponsored">🛒 Amazon</a>`);
+  if(p.flipkart) links.push(`<a class="buy-link buy-flipkart" href="${p.flipkart}" target="_blank" rel="noopener sponsored">🛍️ Flipkart</a>`);
+  if(p.brand)    links.push(`<a class="buy-link buy-brand"   href="${p.brand}"   target="_blank" rel="noopener">🏪 Brand Store</a>`);
+  return links.length ? `<div class="buy-platforms">${links.join('')}</div>` : '';
+}
+
+/* ═══════════════════ SEARCH ═══════════════════ */
+function handleSearch(q){
+  const clear=document.getElementById('searchClear');
+  const drop=document.getElementById('searchDrop');
+  q=q.trim();
+  clear.classList.toggle('show',q.length>0);
+  if(!q){drop.classList.remove('show');return;}
+  const matches=PHONES.filter(p=>
+    p.name.toLowerCase().includes(q.toLowerCase())||
+    p.brand.toLowerCase().includes(q.toLowerCase())
+  ).slice(0,6);
+  if(!matches.length){
+    drop.innerHTML=`<div class="search-no-results">No phones found for "<strong>${q}</strong>"</div>`;
+  } else {
+    drop.innerHTML=matches.map(p=>`
+      <div class="search-drop-item" onclick="showSearchResult('${p.name.replace(/'/g,"\\'")}')">
+        <span>${p.emoji}</span>
+        <div>
+          <div class="si-name">${p.name}</div>
+          <div class="si-brand">${p.brand}</div>
+        </div>
+        <div class="si-price">${p.price}</div>
+      </div>`).join('');
+  }
+  drop.classList.add('show');
+}
+
+function clearSearch(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('searchClear').classList.remove('show');
+  document.getElementById('searchDrop').classList.remove('show');
+}
+
+function showSearchResult(name){
+  document.getElementById('searchDrop').classList.remove('show');
+  const p=PHONES.find(x=>x.name===name);
+  if(!p)return;
+  document.getElementById('progressCard').style.display='none';
+  document.getElementById('adSlot2').style.display='none';
+  document.getElementById('mainContent').innerHTML=`
+    <div class="results-hd">
+      <h2>Search Result</h2>
+      <p>Showing details for your searched phone.</p>
+    </div>
+    <div class="aff-notice"><span>ℹ️</span> Links below are affiliate links. We may earn a small commission if you buy — at no extra cost to you.</div>
+    <div class="search-result-card">
+      <div class="phone-ico">${p.emoji}</div>
+      <div class="phone-info">
+        <div class="p-brand">${p.brand}</div>
+        <div class="p-name">${p.name}</div>
+        <div class="p-specs">${p.specs.map(s=>`<span class="spec">${s}</span>`).join('')}</div>
+        <div class="p-price" style="margin-bottom:8px;">${p.price}</div>
+        ${buyLinksHTML(p)}
+      </div>
+    </div>
+    ${adSlot3HTML()}
+    <div class="results-actions">
+      <button class="btn-ghost" onclick="startOver()">↩ Back to Finder</button>
+      <button class="btn-primary" onclick="startOver()">Start New Search</button>
+    </div>`;
+}
+
+/* ═══════════════════ QUIZ ═══════════════════ */
+let cur=0,sel={};
+
+function updateProgress(){
+  const st=document.getElementById('progressSteps');
+  const lb=document.getElementById('pLabel');
+  let h='';
+  for(let i=0;i<5;i++){
+    const c=i<cur?'done':i===cur?'active':'pending';
+    const ic=i<cur?'✓':(i+1);
+    h+=`<div class="p-step-wrap" style="display:flex;align-items:center;gap:4px;${i<4?'flex:1':''}">
+          <div class="step-dot ${c}">${ic}</div>
+          ${i<4?`<div class="step-line ${i<cur?'done':''}"></div>`:''}
+        </div>`;
+  }
+  st.innerHTML=h;
+  lb.textContent=`Step ${cur+1} of 5 — ${stepNames[cur]}`;
+}
+
+function renderStep(idx){
+  cur=idx;updateProgress();
+  const s=STEPS[idx];const chosen=sel[s.key];
+  document.getElementById('mainContent').innerHTML=`
+    <div class="quiz-card">
+      <div class="step-badge">Step ${idx+1} of 5 · ${s.title}</div>
+      <h2>${s.title}</h2>
+      <p class="sub">${s.sub}</p>
+      <div class="opts ${s.cols}">
+        ${s.opts.map(o=>`
+          <button class="opt ${chosen===o.val?'sel':''}" onclick="pick('${s.key}','${o.val}',this)">
+            <div class="opt-chk">✓</div>
+            <div class="o-icon">${o.icon}</div>
+            <div class="o-lbl">${o.lbl}</div>
+            <div class="o-desc">${o.desc}</div>
+          </button>`).join('')}
+      </div>
+      <div class="quiz-nav">
+        ${idx>0?`<button class="btn-ghost" onclick="renderStep(${idx-1})">← Back</button>`:''}
+        <button class="btn-primary" id="nxtBtn" onclick="nxt()" ${chosen?'':'disabled'}>
+          ${idx<4?'Continue →':'Find My Phone 🔍'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function pick(key,val,btn){
+  sel[key]=val;
+  btn.closest('.opts').querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('nxtBtn').disabled=false;
+}
+function nxt(){if(cur<4)renderStep(cur+1);else renderResults();}
+
+/* ═══════════════════ SCORING ═══════════════════ */
+function calcScore(p){
+  let s=0,t=0;
+  t++;if(sel.display==='any'||sel.display===p.display)s++;
+  t++;if(sel.battery==='any'||sel.battery===p.battery)s++;
+  else if(Math.abs(['basic','good','powerhouse'].indexOf(sel.battery)-['basic','good','powerhouse'].indexOf(p.battery))===1)s+=0.5;
+  t++;const pr={basic:1,everyday:2,gaming:3,flagship:4};
+  if(sel.performance===p.performance)s++;
+  else if(Math.abs(pr[sel.performance]-pr[p.performance])===1)s+=0.5;
+  t++;const cr={decent:1,good:2,pro:3};
+  if(sel.camera==='any'||sel.camera===p.camera)s++;
+  else if(Math.abs((cr[sel.camera]||2)-(cr[p.camera]||2))===1)s+=0.5;
+  t++;if(sel.brand==='any'||sel.brand===p.brand)s++;
+  return Math.round((s/t)*100);
+}
+function mc(m){return m>=80?'h':m>=60?'m':'l';}
+
+/* ═══════════════════ AD SLOT 3 ═══════════════════ */
+function adSlot3HTML(){
+  return `
+  <div class="ad-slot ad-banner" style="margin:16px 0;">
+    <ins class="adsbygoogle"
+         style="display:block;width:100%;min-height:60px;"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="1122334455"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});<\/script>
+  </div>`;
+}
+
+/* ═══════════════════ RESULTS ═══════════════════ */
+function renderResults(){
+  document.getElementById('progressCard').style.display='none';
+  document.getElementById('adSlot2').style.display='none';
+  const lm={
+    display:{small:'Compact',medium:'Standard',large:'Big Screen',any:'Any Size'},
+    battery:{basic:'Basic',good:'Good',powerhouse:'Powerhouse',any:'Any Battery'},
+    performance:{basic:'Basic Calls',everyday:'Everyday Use',gaming:'Gaming',flagship:'Flagship'},
+    camera:{decent:'Decent Camera',good:'Good Camera',pro:'Pro-Grade',any:'Any Camera'},
+  };
+  const chips=[
+    {icon:'📐',v:lm.display[sel.display]},
+    {icon:'🔋',v:lm.battery[sel.battery]},
+    {icon:'⚡',v:lm.performance[sel.performance]},
+    {icon:'📸',v:lm.camera[sel.camera]},
+    {icon:'🏷️',v:sel.brand==='any'?'Any Brand':sel.brand},
+  ];
+  const results=PHONES.map(p=>({...p,match:calcScore(p)})).sort((a,b)=>b.match-a.match).slice(0,5);
+
+  const cards=results.map((p,i)=>{
+    const card=`
+      <div class="phone-card ${i===0?'top-c':''}">
+        ${i===0?'<div class="top-badge-r">★ Best Match</div>':''}
+        <div class="phone-ico">${p.emoji}</div>
+        <div class="phone-info">
+          <div class="p-brand">${p.brand}</div>
+          <div class="p-name">${p.name}</div>
+          <div class="p-specs">${p.specs.map(s=>`<span class="spec">${s}</span>`).join('')}</div>
+          <div class="p-foot">
+            <div class="p-foot-left">
+              <div class="p-price">${p.price}</div>
+              <div class="match-row">
+                <span class="match-n ${mc(p.match)}">${p.match}%</span>
+                <div class="mbar"><div class="mfill ${mc(p.match)}" style="width:${p.match}%"></div></div>
+              </div>
+            </div>
+          </div>
+          ${buyLinksHTML(p)}
+        </div>
+      </div>`;
+    return i===1 ? card + adSlot3HTML() : card;
+  }).join('');
+
+  document.getElementById('mainContent').innerHTML=`
+    <div class="results-hd">
+      <h2>Your <span>Top Picks</span></h2>
+      <p>Matched from ${PHONES.length} phones based on your answers.</p>
+    </div>
+    <div class="chips">${chips.map(c=>`<div class="chip"><span>${c.icon}</span><strong>${c.v}</strong></div>`).join('')}</div>
+    <div class="aff-notice"><span>ℹ️</span> <strong>Affiliate disclosure:</strong> Buy links below are affiliate links. We may earn a small commission at no extra cost to you.</div>
+    <div class="phone-grid">${cards}</div>
+    <div class="results-actions">
+      <button class="btn-ghost" onclick="startOver()">↩ Start Over</button>
+      <button class="btn-primary" onclick="startOver()">Search Again</button>
+    </div>`;
+}
+
+/* ═══════════════════ INIT ═══════════════════ */
+function startOver(){
+  sel={};cur=0;
+  clearSearch();
+  document.getElementById('progressCard').style.display='flex';
+  document.getElementById('adSlot2').style.display='flex';
+  renderStep(0);
+}
+renderStep(0);
+</script>
+</body>
+</html>
